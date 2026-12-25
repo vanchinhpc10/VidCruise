@@ -1,0 +1,46 @@
+name: Build unsigned IPA
+
+# Builds VidCruise on a GitHub-hosted macOS runner (Xcode 27) and uploads an
+# unsigned IPA. Sign and install the IPA on Windows with Sideloadly and a
+# free Apple ID (7-day expiry, no custom entitlements such as CarPlay).
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+jobs:
+  build:
+    runs-on: xcode-27
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Show Xcode version
+        run: xcodebuild -version
+
+      - name: Build archive without code signing
+        run: |
+          xcodebuild archive \
+            -project VidCruise.xcodeproj \
+            -scheme VidCruise \
+            -configuration Release \
+            -destination 'generic/platform=iOS' \
+            -archivePath build/VidCruise.xcarchive \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            DEVELOPMENT_TEAM=""
+
+      - name: Package unsigned IPA
+        run: |
+          mkdir -p build/Payload
+          cp -R build/VidCruise.xcarchive/Products/Applications/VidCruise.app build/Payload/
+          cd build
+          zip -r -y VidCruise.ipa Payload
+
+      - name: Upload IPA
+        uses: actions/upload-artifact@v4
+        with:
+          name: VidCruise-unsigned-ipa
+          path: build/VidCruise.ipa
+          if-no-files-found: error

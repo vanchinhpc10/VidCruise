@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<!--
+		CarPlay Video App entitlement, available with iOS 27.
+
+		This entitlement is managed by Apple. It must be approved for your
+		Apple Developer team and added to the App ID and a manual provisioning
+		profile before the app can appear in CarPlay. Without approval, device
+		signing fails and CarPlay hides the app. The CarPlay scene in this app
+		is browse-only and does not play video in the car.
+	-->
+	<key>com.apple.developer.carplay-video</key>
+	<true/>
+</dict>
+</plist>

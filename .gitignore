@@ -1,0 +1,29 @@
+# Xcode
+DerivedData/
+build/
+*.xcuserstate
+xcuserdata/
+*.xcscmblueprint
+*.xccheckout
+*.moved-aside
+*.hmap
+*.ipa
+*.dSYM.zip
+*.dSYM
+
+# Swift Package Manager
+.build/
+.swiftpm/
+.swiftpm/xcode/xcuserdata/
+
+# macOS
+.DS_Store
+
+# Local secrets and overrides
+Secrets.xcconfig
+*.xcconfig.local
+.env
+.env.local
+
+# Freebuff workspace metadata
+.freebuff/

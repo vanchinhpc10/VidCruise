@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <style>
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #000000;
+    }
+    #player {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+    }
+    #player iframe {
+      width: 100%;
+      height: 100%;
+      border: 0;
+    }
+  </style>
+</head>
+<body>
+  <div id="player"></div>
+  <script>
+    (function () {
+      var VIDEO_ID = "__VIDEO_ID__";
+      var ORIGIN = "__ORIGIN__";
+      var player = null;
+
+      function post(event, value) {
+        if (window.webkit &&
+            window.webkit.messageHandlers &&
+            window.webkit.messageHandlers.youtubePlayer) {
+          window.webkit.messageHandlers.youtubePlayer.postMessage({
+            event: event,
+            value: value
+          });
+        }
+      }
+
+      window.onYouTubeIframeAPIReady = function () {
+        player = new YT.Player("player", {
+          videoId: VIDEO_ID,
+          host: "https://www.youtube.com",
+          playerVars: {
+            playsinline: 1,
+            controls: 1,
+            rel: 0,
+            autoplay: 0,
+            origin: ORIGIN
+          },
+          events: {
+            onReady: function () {
+              post("ready", null);
+            },
+            onStateChange: function (event) {
+              post("state", event.data);
+            },
+            onError: function (event) {
+              post("error", event.data);
+            }
+          }
+        });
+      };
+
+      window.vidCruisePlayer = {
+        play: function () {
+          if (player && typeof player.playVideo === "function") {
+            player.playVideo();
+          }
+        },
+        pause: function () {
+          if (player && typeof player.pauseVideo === "function") {
+            player.pauseVideo();
+          }
+        },
+        stop: function () {
+          if (!player) {
+            return;
+          }
+          try {
+            if (typeof player.pauseVideo === "function") {
+              player.pauseVideo();
+            }
+            if (typeof player.stopVideo === "function") {
+              player.stopVideo();
+            }
+          } catch (error) {
+            // The player may already be torn down.
+          }
+        },
+        replay: function () {
+          if (player &&
+              typeof player.seekTo === "function" &&
+              typeof player.playVideo === "function") {
+            player.seekTo(0, true);
+            player.playVideo();
+          }
+        }
+      };
+
+      var tag = document.createElement("script");
+      tag.src = "https://www.youtube.com/iframe_api";
+      tag.onerror = function () {
+        post("error", -1);
+      };
+      document.head.appendChild(tag);
+    })();
+  </script>
+</body>
+</html>
